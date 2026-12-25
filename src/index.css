@@ -92,3 +92,4 @@ h1, h2, h3 { text-wrap: balance; }
 .disp { font-family: 'Archivo', 'Host Grotesk', sans-serif; font-style: italic; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -.035em; }
 
 .chequer { background: conic-gradient(var(--ink) 25%, var(--paper) 0 50%, var(--ink) 0 75%, var(--paper) 0) 0 0 / 20px 20px; border: 2px solid var(--ink); }
+

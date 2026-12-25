@@ -55,7 +55,7 @@ export default function Hero({ ready = true }: { ready?: boolean }) {
             <Stints go={go} />
           </div>
           <div className="grid gap-5">
-          <motion.div className="hidden md:block" initial={{ opacity: 0, y: 20 }} animate={go ? { opacity: 1, y: 0 } : {}} transition={t(0.7, 0.7)} aria-hidden="true">
+          <motion.div initial={{ opacity: 0, y: 20 }} animate={go ? { opacity: 1, y: 0 } : {}} transition={t(0.7, 0.7)} aria-hidden="true">
             <span className="inline-block -skew-x-12 bg-[var(--ink)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.16em] text-white">Round 01 · Season 2025–2026</span>
             <p className="mt-4 font-['Archivo'] text-[clamp(26px,2.9vw,44px)] font-black italic uppercase leading-[0.98] tracking-[-0.02em] [font-stretch:125%]">{profile.role}</p>
           </motion.div>

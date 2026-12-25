@@ -60,10 +60,10 @@ export default function Nav({ go }: { go: (id: string) => void }) {
             initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} transition={{ duration: 0.35, ease }}>
             <Magnetic strength={0.4}>
               <button onClick={() => setOpen((o) => !o)} aria-label={open ? "Close menu" : "Open menu"}
-                className="flex h-16 w-16 flex-col items-center justify-center gap-[7px] rounded-full shadow-xl sm:h-20 sm:w-20"
-                style={{ background: open ? "var(--lime)" : "var(--ink)" }}>
-                <span className="block h-[1.5px] w-6 transition-transform duration-300" style={{ background: open ? "var(--ink)" : "var(--paper)", transform: open ? "translateY(4px) rotate(45deg)" : "none" }} />
-                <span className="block h-[1.5px] w-6 transition-transform duration-300" style={{ background: open ? "var(--ink)" : "var(--paper)", transform: open ? "translateY(-4px) rotate(-45deg)" : "none" }} />
+                className="flex h-16 w-16 flex-col items-center justify-center gap-[7px] rounded-full border-2 border-white shadow-xl sm:h-20 sm:w-20"
+                style={{ background: open ? "var(--ink)" : "var(--accent)" }}>
+                <span className="block h-[1.5px] w-6 transition-transform duration-300" style={{ background: "#fff", transform: open ? "translateY(4px) rotate(45deg)" : "none" }} />
+                <span className="block h-[1.5px] w-6 transition-transform duration-300" style={{ background: "#fff", transform: open ? "translateY(-4px) rotate(-45deg)" : "none" }} />
               </button>
             </Magnetic>
           </motion.div>
@@ -83,7 +83,7 @@ export default function Nav({ go }: { go: (id: string) => void }) {
                   {[{ id: "top", label: "Home" }, ...LINKS].map((l, i) => (
                     <motion.li key={l.id} initial={{ x: 80, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.12 + i * 0.06, duration: 0.6, ease }}>
                       <button onClick={() => { setOpen(false); go(l.id); }} className="group flex items-center gap-4 text-[clamp(44px,6vw,64px)] font-normal leading-tight">
-                        <span className="h-2.5 w-2.5 scale-0 rounded-full transition-transform group-hover:scale-100" style={{ background: "var(--lime)" }} />
+                        <span className="h-2.5 w-2.5 scale-0 rounded-full transition-transform group-hover:scale-100" style={{ background: "var(--accent)" }} />
                         {l.label}
                       </button>
                     </motion.li>
@@ -93,8 +93,8 @@ export default function Nav({ go }: { go: (id: string) => void }) {
               <div className="mt-12">
                 <div className="label mb-4 text-white/50">Socials</div>
                 <div className="flex flex-wrap gap-6 text-[15px]">
-                  <a href={profile.github} target="_blank" rel="noreferrer" className="hover:text-[var(--lime)]">GitHub</a>
-                  {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noreferrer" className="hover:text-[var(--lime)]">LinkedIn</a>}
+                  <a href={profile.github} target="_blank" rel="noreferrer" className="hover:text-[var(--accent)]">GitHub</a>
+                  {profile.linkedin && <a href={profile.linkedin} target="_blank" rel="noreferrer" className="hover:text-[var(--accent)]">LinkedIn</a>}
                   <span className="select-all text-white/70">{profile.email}</span>
                 </div>
               </div>

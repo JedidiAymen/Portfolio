@@ -42,6 +42,7 @@ export const projects: Project[] = [
     kind: "Data platform · Forecasting · Agents",
     year: "2026",
     context: "Orange Digital Center · Orange Summer Challenge 2026",
+    award: "1st place",
     role: "Co-developer, data & ML (team project)",
     stack: ["Python", "DuckDB", "Parquet", "Pyomo + HiGHS", "Qwen", "FastAPI", "NestJS", "React", "PostGIS", "Redis", "Docker"],
     lead:
@@ -341,6 +342,7 @@ export const experience = [
 ];
 
 export const awards = [
+  { place: "1st", what: "Orange Summer Challenge 2026", detail: "Smart CapEx, Orange Digital Center" },
   { place: "1st", what: "IndabaX Tunisia 2026", detail: "SENTINEL, AI-agent security" },
   { place: "2nd", what: "Sup'Com competition", detail: "AIGOAT, compact vision model" },
   { place: "0.89957", what: "Kaggle, private F1", detail: "Penalty Kick ensemble" },

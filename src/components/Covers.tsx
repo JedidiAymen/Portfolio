@@ -2,6 +2,7 @@ import type { Project } from "../data";
 import { stories } from "../stories";
 import { CapexCity, CapexDecide, CapexMap } from "./SmartCapexArt";
 import f1shot from "../assets/shots/f1-replay.webp";
+import { hasPoster, Poster } from "./Illustrations";
 
 
 function Frame({ p, children, className = "" }: { p: Project; children: React.ReactNode; className?: string }) {
@@ -196,8 +197,9 @@ const ART = { "capex-city": CapexCity, "capex-map": CapexMap, "capex-decide": Ca
 
 // Real capture (or illustration) first; the drawn cover only when there is none.
 export default function Cover({ p }: { p: Project }) {
+  if (hasPoster(p.slug)) return <div className="h-full w-full"><Poster slug={p.slug} /></div>;
   const shot = stories[p.slug]?.shots.find((s) => !s.video);
-  if (shot?.illus) { const A = ART[shot.illus]; return <div className="h-full w-full"><A /></div>; }
+  if (shot?.illus && shot.illus !== "poster") { const A = ART[shot.illus]; return <div className="h-full w-full"><A /></div>; }
   if (shot?.src) return <img src={shot.src} alt={shot.caption} loading="lazy" className="h-full w-full object-cover object-left-top" />;
   const C = MAP[p.slug];
   return C ? <C p={p} /> : <Frame p={p}><div /></Frame>;

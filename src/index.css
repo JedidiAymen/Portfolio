@@ -5,19 +5,21 @@
 /* Layout concept: a pit-wall notebook. Light paper pages framed by dark "garage" bands
    (hero + footer), oversized grotesk headlines, mono for every number and label. */
 :root {
-  --paper: #ECEDEF;   /* cool page white, slight blue bias */
-  --ink: #141619;     /* text + dark band */
-  --graphite: #1C1F24;/* secondary dark surface */
+  --paper: #F4F2EE;   /* warm off-white */
+  --ink: #0b0b0c;     /* text + dark band */
+  --graphite: #17171a;/* secondary dark surface */
   --mist: #80868F;    /* muted text */
   --lime: #C7F464;    /* Aymen's own terminal lime; used sparingly */
   --kerb: #E8402F;    /* start-light red, only for F1 moments */
   --line: rgba(20, 22, 25, 0.14);
   color-scheme: light;
   /* rgb channels for tailwind opacity modifiers (story pages and ui primitives) */
-  --c-paper: 236 237 239; --c-ink: 20 22 25; --c-bg: 236 237 239; --c-fg: 20 22 25;
+  --c-paper: 244 242 238; --c-ink: 11 11 12; --c-bg: 244 242 238; --c-fg: 11 11 12;
   --c-surface: 246 246 247; --c-muted: 128 134 143; --c-lime: 199 244 100; --c-kerb: 232 64 47;
   --c-violet: 139 108 255; --c-cyan: 61 190 230; --c-flare: 232 64 47; --c-gold: 230 170 40;
   --bg: var(--paper); --fg: var(--ink);
+  --accent: #D9100A;  /* F1 red, the site accent */
+  --accent-ink: #FFFFFF;
 }
 .serif { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
 
@@ -35,8 +37,8 @@ body {
 }
 html { overflow-x: clip; }
 h1, h2, h3 { text-wrap: balance; }
-::selection { background: var(--lime); color: var(--ink); }
-:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; border-radius: 4px; }
+::selection { background: var(--accent); color: #fff; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
 .gutter {
   padding-left: max(16px, env(safe-area-inset-left, 0px), 4vw);
@@ -50,7 +52,7 @@ h1, h2, h3 { text-wrap: balance; }
 .fill-btn { position: relative; overflow: hidden; isolation: isolate; }
 .fill-btn::before {
   content: ""; position: absolute; left: -10%; right: -10%; top: 100%; height: 160%;
-  border-radius: 50%; background: var(--fill, var(--lime)); z-index: -1;
+  border-radius: 50%; background: var(--fill, var(--accent)); z-index: -1;
   transition: top .55s cubic-bezier(.7,0,.2,1);
 }
 .fill-btn:hover::before, .fill-btn:focus-visible::before { top: -30%; }
@@ -60,3 +62,33 @@ h1, h2, h3 { text-wrap: balance; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* hero classification board */
+.board-row { display: grid; grid-template-columns: 50px 9px 1fr auto; height: clamp(46px, 6.4vh, 58px); margin-top: 4px; background: #0b0b0c; transform: skewX(-8deg);
+  box-shadow: 6px 6px 0 rgba(0,0,0,.28); font-weight: 800; font-size: clamp(17px, 2.4vh, 22px); text-transform: uppercase; letter-spacing: .02em; }
+.board-row > * { display: flex; align-items: center; }
+.board-p { justify-content: center; background: #F4F2EE; color: #0b0b0c; }
+.board-bar { background: var(--accent); }
+.board-n { padding-left: 16px; white-space: nowrap; }
+.board-g { white-space: nowrap; padding-left: 12px; padding-right: 16px; font: 500 clamp(13px, 2vh, 16px) 'Host Grotesk', sans-serif; font-style: normal; color: #cfcfd6; letter-spacing: 0; text-transform: none; }
+.board-top { height: clamp(58px, 8.4vh, 78px); font-size: clamp(19px, 2.9vh, 26px); }
+.board-top .board-p { font-size: 1.2em; }
+.board-top .board-g { color: #fff; font-weight: 600; }
+.board-sub { display: none; font: 500 13px 'Host Grotesk', sans-serif; font-style: normal; text-transform: none; letter-spacing: 0; color: #cfcfd6; margin-top: 2px; }
+.board-fl { background: #7D22D6; margin-top: 12px; font-size: 15px; }
+.board-fl .board-n { white-space: normal; line-height: 1.1; }
+.board-fl .board-p { color: #7D22D6; }
+.board-fl .board-bar { background: #fff; }
+.board-fl .board-g { color: #fff; }
+@media (max-width: 899px) {
+  .board-role { display: none; }
+  .board-sub { display: block; }
+  .board-row { font-size: 17px; }
+  .board-top { font-size: 22px; }
+  .board-fl .board-n { font-size: 13px; }
+}
+
+/* poster type */
+.disp { font-family: 'Archivo', 'Host Grotesk', sans-serif; font-style: italic; font-weight: 900; font-stretch: 125%; text-transform: uppercase; letter-spacing: -.035em; }
+
+.chequer { background: conic-gradient(var(--ink) 25%, var(--paper) 0 50%, var(--ink) 0 75%, var(--paper) 0) 0 0 / 20px 20px; border: 2px solid var(--ink); }

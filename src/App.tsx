@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import About, { Footer } from "./components/About";
 import Hero from "./components/Hero";
 import Nav from "./components/Nav";
+import OffTrack from "./components/OffTrack";
 import Preloader from "./components/Preloader";
 import ProjectPage from "./components/ProjectPage";
 import Work, { Intro, SlidingRows } from "./components/Work";
@@ -69,6 +70,7 @@ function Site() {
         <Intro go={go} />
         <Work open={open} />
         <About />
+        <OffTrack open={open} />
         <div ref={rowsRef}><SlidingRows open={open} progress={{ r1, r2 }} /></div>
       </main>
       <Footer />

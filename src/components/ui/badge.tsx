@@ -7,7 +7,7 @@ const badgeVariants = cva("mono inline-flex items-center gap-1.5 rounded-full bo
     variant: {
       default: "border-transparent bg-lime text-ink",
       outline: "border-fg/12 bg-fg/[0.03] text-fg/70",
-      award: "border-transparent bg-gradient-to-r from-[#FFD66B] to-[#FF9E3D] text-ink",
+      award: "border-transparent bg-[var(--accent)] text-white",
       muted: "border-transparent bg-fg/[0.06] text-fg/60",
     },
   },

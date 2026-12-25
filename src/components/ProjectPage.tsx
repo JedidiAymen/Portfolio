@@ -9,25 +9,32 @@ import { ease, reduced } from "@/lib";
 import { gsap } from "@/scroll";
 import { ROLE_ORDER, stackWhy } from "@/stackWhy";
 import { stories } from "@/stories";
+import { briefs } from "@/briefs";
+import CapexStory from "./CapexStory";
+import FlowDiagram from "./FlowDiagram";
+import { LapList } from "./CapexStory";
+import { FIGS } from "./ProjectFigs";
 import { Frame } from "./Frame";
 
 const CHAPTERS = [
-  { id: "spark", label: "The spark" },
-  { id: "problem", label: "The problem" },
-  { id: "how", label: "How it works" },
-  { id: "stack", label: "The stack, and why" },
-  { id: "built", label: "What I built" },
-  { id: "hard", label: "The hard part" },
-  { id: "results", label: "Results" },
-  { id: "stuck", label: "What stuck" },
+  { id: "spark", label: "The spark", f1: "Formation lap" },
+  { id: "problem", label: "The problem", f1: "On the grid" },
+  { id: "how", label: "How it works", f1: "Race laps" },
+  { id: "stack", label: "The stack, and why", f1: "Pit wall" },
+  { id: "built", label: "What I built", f1: "In the garage" },
+  { id: "hard", label: "The hard part", f1: "Safety car" },
+  { id: "results", label: "Results", f1: "Classification" },
+  { id: "stuck", label: "What stuck", f1: "Debrief" },
 ];
 
 function ChapterHead({ n, label, accent }: { n: number; label: string; accent: string }) {
+  const f1 = CHAPTERS[n - 1]?.f1;
   return (
     <div className="ch-head mb-10 flex items-center gap-4">
       <span className="mono tnum text-[13px]" style={{ color: accent }}>{String(n).padStart(2, "0")}</span>
       <span className="ch-line h-px w-16 origin-left" style={{ background: accent }} />
       <span className="label opacity-60">{label}</span>
+      {f1 && <span className="label -skew-x-12 bg-[var(--ink)] px-2.5 py-1 text-[var(--paper)]">{f1}</span>}
     </div>
   );
 }
@@ -95,6 +102,29 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
       gsap.fromTo(el, { opacity: 0.25, x: 30 }, { opacity: 1, x: 0, ease: "power2.out", scrollTrigger: { trigger: el, scroller: sc, start: "top 75%", end: "top 50%", scrub: true } });
       gsap.fromTo(el.querySelector(".flow-dot"), { scale: 0.4, backgroundColor: "#d4d6da" }, { scale: 1, backgroundColor: p.tone.accent === "#F4F4F0" ? p.tone.bg : p.tone.accent, scrollTrigger: { trigger: el, scroller: sc, start: "top 60%", toggleActions: "play none none reverse" }, duration: 0.4 });
     });
+    // diagrams draw themselves; notes and labels light up one at a time
+    gsap.utils.toArray<HTMLElement>(".stage", sc).forEach((st) => {
+      const draws = st.querySelectorAll(".draw"), pops = st.querySelectorAll(".pop"), calls = st.querySelectorAll(".callout");
+      gsap.set(draws, { strokeDasharray: 1, strokeDashoffset: 1 });
+      gsap.set(pops, { opacity: 0 });
+      gsap.set(calls, { opacity: 0.25, x: 16 });
+      const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: st.querySelector(".stage-fig") ?? st, scroller: sc, start: "top 80%", end: "bottom 50%", scrub: 0.6 } });
+      tl.to(draws, { strokeDashoffset: 0, stagger: 0.08, duration: 1 }, 0)
+        .to(pops, { opacity: 1, stagger: 0.04, duration: 0.5 }, 0.15)
+        .to(calls, { opacity: 1, x: 0, stagger: 0.55, duration: 0.5 }, 0.2);
+    });
+    // generic route strip for the other projects
+    gsap.utils.toArray<HTMLElement>(".fd", sc).forEach((fd) => {
+      const nodes = fd.querySelectorAll(".fd-node"), links = fd.querySelectorAll(".fd-link");
+      gsap.set(links, { scaleX: 0, scaleY: 0 });
+      gsap.set(nodes, { opacity: 0.35 });
+      const horizontal = matchMedia("(min-width: 768px)").matches;
+      const tl = gsap.timeline({ defaults: { ease: "none" }, scrollTrigger: { trigger: fd, scroller: sc, start: "top 78%", end: "bottom 55%", scrub: 0.6 } });
+      nodes.forEach((n, k) => {
+        tl.to(n, { opacity: 1, duration: 0.4 }, k * 0.6);
+        if (links[k]) tl.to(links[k], horizontal ? { scaleX: 1, scaleY: 1, duration: 0.5 } : { scaleX: 1, scaleY: 1, duration: 0.5 }, k * 0.6 + 0.4);
+      });
+    });
     // captures: wipe in, then parallax
     gsap.utils.toArray<HTMLElement>(".shot", sc).forEach((el) => {
       gsap.fromTo(el, { clipPath: "inset(18% 10% 18% 10% round 24px)", scale: 0.94 }, { clipPath: "inset(0% 0% 0% 0% round 16px)", scale: 1, ease: "none", scrollTrigger: { trigger: el, scroller: sc, start: "top 95%", end: "top 35%", scrub: true } });
@@ -105,7 +135,10 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
   }, { scope: scroller, dependencies: [slug], revertOnUpdate: true });
 
   if (!p || !st) return null;
-  const accent = p.tone.accent === "#F4F4F0" ? p.tone.bg : p.tone.accent;
+  const rawAccent = p.tone.accent === "#F4F4F0" ? p.tone.bg : p.tone.accent;
+  // very light accents (lime, cream) vanish on the paper background, so use the F1 red there
+  const lum = (() => { const h = rawAccent.replace("#", ""); const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; })();
+  const accent = lum > 0.6 ? "#D9100A" : rawAccent;
 
   const goNext = () => {
     if (reduced()) return onOpen(next.slug);
@@ -150,11 +183,12 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
         <header className="relative overflow-hidden gutter pb-16 pt-10 md:pt-16">
           <div className="pointer-events-none absolute -top-40 left-1/2 h-[70vh] w-[90vw] -translate-x-1/2 rounded-full blur-[120px]" style={{ background: `${accent}26` }} />
           <div className="relative mx-auto max-w-[1200px]">
+            <div className="label mb-5" style={{ color: accent }}>Round {String(projects.findIndex((x) => x.slug === p.slug) + 1).padStart(2, "0")} · Season 2025–2026</div>
             <div className="flex flex-wrap items-center gap-2">
               {p.award && <Badge variant="award">{p.award} · {p.context}</Badge>}
               <Badge variant="outline">{p.kind}</Badge>
             </div>
-            <h2 className="mt-6 text-[clamp(60px,12vw,190px)] font-normal leading-[0.9] tracking-[-0.05em]">
+            <h2 className="disp mt-6 text-[clamp(40px,7.4vw,118px)] leading-[0.92]">
               <span className="inline-block overflow-hidden pb-[0.06em]">{[...p.title].map((ch, k) => <span key={k} className="op-char inline-block whitespace-pre">{ch}</span>)}</span>
             </h2>
             <p className="rise mt-8 max-w-[34ch] text-[clamp(22px,2.4vw,34px)] leading-[1.2] text-fg/85">{st.tagline}</p>
@@ -169,11 +203,25 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
         </header>
         <div className="gutter">
           <motion.div initial={{ opacity: 0, y: 80, rotateX: 18 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 1.2, delay: 0.5, ease }} className="mx-auto max-w-[1300px] [perspective:1400px]">
-            <Frame p={p} shot={shots.find((s) => !s.video) ?? shots[0]} live />
+            <Frame p={p} shot={shots.find((s) => !s.video) ?? shots[0]} live className={shots[0]?.illus === "poster" ? "mx-auto max-w-[860px]" : ""} />
           </motion.div>
         </div>
 
         <article className="mx-auto max-w-[1200px] gutter">
+          {/* the short version */}
+          {briefs[p.slug] && (
+            <section aria-label="The short version" className="pt-24 md:pt-32">
+              <div className="mb-6 flex items-center gap-3"><span className="label -skew-x-12 bg-[var(--accent)] px-3 py-1 text-[var(--accent-ink)]">Pit board</span><span className="label opacity-60">The short version, no jargon</span></div>
+              <div className="grid border-[3px] border-[var(--ink)] md:grid-cols-3" style={{ boxShadow: `8px 8px 0 ${accent}` }}>
+                {([["The problem", briefs[p.slug].problem], ["What I built", briefs[p.slug].built], ["The result", briefs[p.slug].result]] as const).map(([h, t], k) => (
+                  <div key={h} className="rise border-[var(--ink)] p-6 md:p-8 [&:not(:first-child)]:border-t-[3px] md:[&:not(:first-child)]:border-l-[3px] md:[&:not(:first-child)]:border-t-0">
+                    <div className="mono mb-3 text-[12px]" style={{ color: "var(--accent)" }}>{String(k + 1).padStart(2, "0")} · {h}</div>
+                    <p className="text-[17px] leading-relaxed">{t}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
           {/* 01 spark */}
           <section id="ch-spark" className="pt-32 md:pt-44">
             <ChapterHead n={1} label="The spark" accent={accent} />
@@ -196,6 +244,20 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
           {/* 03 how it works */}
           <section id="ch-how" className="pt-32 md:pt-44">
             <ChapterHead n={3} label="How it works" accent={accent} />
+            {p.slug === "smart-capex" ? (
+              <>
+                <h3 className="rise mb-16 max-w-[20ch] text-[clamp(34px,4vw,60px)] font-medium leading-[1] tracking-[-0.035em]">Five laps, <span className="serif" style={{ color: accent }}>from raw counters to a decision.</span></h3>
+                <CapexStory accent={accent} />
+              </>
+            ) : (<>
+            <FlowDiagram steps={st.flow} accent={accent} />
+            {FIGS[p.slug] && (
+              <>
+                <h3 className="rise mb-16 mt-4 max-w-[22ch] text-[clamp(34px,4vw,60px)] font-medium leading-[1] tracking-[-0.035em]">{FIGS[p.slug].heading[0]} <span className="serif" style={{ color: accent }}>{FIGS[p.slug].heading[1]}</span></h3>
+                <LapList laps={FIGS[p.slug].laps} accent={accent} />
+              </>
+            )}
+            {!FIGS[p.slug] && (
             <div className="grid gap-12 md:grid-cols-[0.8fr_1.4fr]">
               <div className="md:sticky md:top-32 md:self-start">
                 <h3 className="rise text-[clamp(34px,4vw,60px)] font-medium leading-[1] tracking-[-0.035em]">{st.flow.length} steps, <span className="serif" style={{ color: accent }}>start to finish.</span></h3>
@@ -217,6 +279,8 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
                 ))}
               </ol>
             </div>
+            )}
+            </>)}
           </section>
 
           {/* 04 stack, and why */}
@@ -261,7 +325,7 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
             </ul>
             {shots.length > 0 && (
               <div className="mt-24 grid gap-20">
-                <div className="label text-fg/50">{shots[0].illus ? "Illustrated, because the real dashboards hold private data" : "Real captures from the running project"}</div>
+                <div className="label text-fg/50">{shots.length === 1 && shots[0].illus === "poster" ? "The real dashboards hold private data, so the numbers are drawn instead" : "Real captures from the running project, then the numbers as an illustration"}</div>
                 {shots.map((s, k) => (
                   <figure key={s.src ?? s.illus} className={k % 2 ? "md:pl-[8%]" : "md:pr-[8%]"}>
                     <div className="shot"><Frame p={p} shot={s} live /></div>
@@ -287,10 +351,11 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
         <article className="mx-auto max-w-[1200px] gutter">
           {/* 07 results */}
           <section id="ch-results" className="pt-32 md:pt-44">
+            <div className="chequer mb-10 h-5" aria-hidden />
             <ChapterHead n={7} label="Results" accent={accent} />
             <div className={`grid gap-3 sm:grid-cols-2 ${p.results.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
               {p.results.map((r) => (
-                <div key={r.label} className="rise min-w-0 rounded-2xl border border-fg/10 bg-fg/[0.02] p-7">
+                <div key={r.label} className="rise min-w-0 border-[3px] border-[var(--ink)] p-7" style={{ boxShadow: "6px 6px 0 var(--ink)" }}>
                   <div className="tnum text-[clamp(36px,3.8vw,58px)] font-medium leading-none tracking-[-0.03em]" style={{ color: accent }}><CountUp value={r.value} root={scroller} /></div>
                   <div className="mt-4 text-[15px] text-fg/85">{r.label}</div>
                   {r.note && <div className="mono mt-1 text-[12px] text-fg/45">{r.note}</div>}

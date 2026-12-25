@@ -12,7 +12,7 @@ import f1Telemetry from "./assets/shots/f1-telemetry.webp";
 import godsAbout from "./assets/shots/gods-2.webp";
 import godsHero from "./assets/shots/gods-hero.webp";
 
-export type Shot = { src?: string; caption: string; url?: string; video?: boolean; illus?: "capex-city" | "capex-map" | "capex-decide" };
+export type Shot = { src?: string; caption: string; url?: string; video?: boolean; illus?: "capex-city" | "capex-map" | "capex-decide" | "poster" };
 export type Step = { title: string; body: string };
 export type Story = {
   tagline: string;     // one sentence anyone understands
@@ -61,9 +61,6 @@ export const stories: Record<string, Story> = {
     ],
     learned: "Most of the value came before any model. If a number can't be traced to a file and a rule, nobody should trust the forecast built on top of it.",
     shots: [
-      { illus: "capex-city", url: "illustration · the network", caption: "Every phone in the city leaves a trace in network counters. 380.4M raw rows of them flow into the platform and fold into 99.18M clean cell-hours." },
-      { illus: "capex-map", url: "illustration · the map", caption: "On the map, demand forecasts turn into hotspots, and the sites that will run out of capacity pulse as upgrade candidates." },
-      { illus: "capex-decide", url: "illustration · the decision", caption: "A planner asks in plain words; the agent answers with the forecast, and the optimizer turns it into a plan that fits the budget." },
     ],
   },
   ansibleguard: {
@@ -174,3 +171,8 @@ export const stories: Record<string, Story> = {
     shots: [],
   },
 };
+
+// Every case study ends its gallery with the poster: the project's real numbers, drawn.
+for (const story of Object.values(stories)) {
+  story.shots.push({ illus: "poster", url: "illustration · the numbers", caption: "The project in one picture, drawn from its real numbers and nothing else." });
+}

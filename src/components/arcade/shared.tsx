@@ -5,10 +5,10 @@ import { ease } from "../../lib";
 /* Shared bits for the Paddock arcade: personal bests live in this browser only. */
 export type Bests = {
   qual?: number;                       // best lap, seconds
-  pen?: { goals: number; habits: number };
+  pen?: { goals: number; habits: number; won?: boolean };
   strat?: { pos: number; runs: number };
   film?: { pts: number; avg: number };
-  eng?: { right: number; secs: number };
+  eng?: { right: number; secs: number; level?: number };
   pit?: number;                        // seconds
 };
 const KEY = "aj-arcade";
@@ -39,6 +39,23 @@ export function useBests() {
   }, []);
   return b;
 }
+/* Season points: every game turns its best result into 25 down to 1, like a race. */
+const F1 = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+const tier = (v: number, cuts: number[]) => { const i = cuts.findIndex((c) => v >= c); return F1[i < 0 ? F1.length - 1 : i]; };
+export const POLE_LAP = 11.0; // target lap time in seconds
+const QUAL_CUTS = [0.5, 1.5, 2.5, 4, 6, 9, 13, 18].map((c) => POLE_LAP + c);
+const ENG_TABLE = [2, 5, 8, 12, 15, 25];
+export const points = {
+  qual: (t?: number) => { if (t === undefined) return 0; const i = QUAL_CUTS.findIndex((c) => t <= c); return i < 0 ? 1 : F1[i]; },
+  pen: (b?: Bests["pen"]) => (!b ? 0 : [4, 8, 12, 15, 18, 25][Math.min(5, b.goals)]),
+  strat: (b?: Bests["strat"]) => (!b ? 0 : F1[Math.min(9, b.pos - 1)]),
+  film: (b?: Bests["film"]) => (!b ? 0 : tier(b.pts, [4200, 3500, 2800, 2200, 1700, 1200, 800, 400])),
+  eng: (b?: Bests["eng"]) => (!b ? 0 : Math.round(ENG_TABLE[Math.min(5, Math.floor(b.right))] * (0.6 + 0.2 * (b.level ?? 1)))),
+  pit: (t?: number) => (t === undefined ? 0 : t < 1.9 ? 25 : t < 2.3 ? 18 : t < 2.9 ? 15 : t < 3.6 ? 12 : t < 4.6 ? 10 : t < 6 ? 8 : 4),
+};
+export const seasonTotal = (b: Bests) => points.qual(b.qual) + points.pen(b.pen) + points.strat(b.strat) + points.film(b.film) + points.eng(b.eng) + points.pit(b.pit);
+export const seasonTier = (t: number) => (t >= 125 ? "Pole" : t >= 90 ? "Podium" : t >= 50 ? "Points" : t > 0 ? "Rookie" : "Not started");
+
 export const fmtLap = (s: number) => {
   const m = Math.floor(s / 60), r = s - m * 60;
   return `${m}:${r.toFixed(2).padStart(5, "0")}`;

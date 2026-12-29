@@ -81,7 +81,7 @@ export default function Nav({ go, onFast }: { go: (id: string) => void; onFast: 
               <div>
                 <div className="label mb-8 border-b border-white/15 pb-6 text-white/50">Navigation</div>
                 <ul className="flex flex-col gap-2">
-                  {[{ id: "top", label: "Home" }, ...LINKS, { id: "season", label: "Season" }, { id: "pit", label: "Pit stop" }].map((l, i) => (
+                  {[{ id: "top", label: "Home" }, ...LINKS, { id: "season", label: "Season" }, { id: "arcade", label: "Arcade" }].map((l, i) => (
                     <motion.li key={l.id} initial={{ x: 80, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.12 + i * 0.06, duration: 0.6, ease }}>
                       <button onClick={() => { setOpen(false); go(l.id); }} className="group flex items-center gap-4 text-[clamp(44px,6vw,64px)] font-normal leading-tight">
                         <span className="h-2.5 w-2.5 scale-0 rounded-full transition-transform group-hover:scale-100" style={{ background: "var(--accent)" }} />

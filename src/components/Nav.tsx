@@ -11,7 +11,7 @@ const LINKS = [
   { id: "contact", label: "Contact" },
 ];
 
-export default function Nav({ go }: { go: (id: string) => void }) {
+export default function Nav({ go, onFast }: { go: (id: string) => void; onFast: () => void }) {
   const { trigger } = useEggs();
   const clicks = useRef<number[]>([]);
   const [scrolled, setScrolled] = useState(false);
@@ -42,6 +42,7 @@ export default function Nav({ go }: { go: (id: string) => void }) {
           </span>
         </button>
         <nav className="hidden items-center gap-2 sm:flex">
+          <button onClick={onFast} className="mono mr-2 -skew-x-12 bg-[var(--accent)] px-4 py-2 text-[12px] font-semibold uppercase tracking-[0.08em] text-white transition-transform hover:-translate-y-0.5">Fast lap ▸</button>
           {LINKS.map((l) => (
             <Magnetic key={l.id} strength={0.3}>
               <button onClick={() => go(l.id)} className="group relative flex flex-col items-center px-4 py-2 text-[15px]">
@@ -51,7 +52,7 @@ export default function Nav({ go }: { go: (id: string) => void }) {
             </Magnetic>
           ))}
         </nav>
-        <button onClick={() => setOpen(true)} className="text-[15px] sm:hidden">Menu</button>
+        <div className="flex items-center gap-4 sm:hidden"><button onClick={onFast} className="mono -skew-x-12 bg-[var(--accent)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-white">Fast lap</button><button onClick={() => setOpen(true)} className="text-[15px]">Menu</button></div>
       </header>
 
       <AnimatePresence>
@@ -80,7 +81,7 @@ export default function Nav({ go }: { go: (id: string) => void }) {
               <div>
                 <div className="label mb-8 border-b border-white/15 pb-6 text-white/50">Navigation</div>
                 <ul className="flex flex-col gap-2">
-                  {[{ id: "top", label: "Home" }, ...LINKS].map((l, i) => (
+                  {[{ id: "top", label: "Home" }, ...LINKS, { id: "season", label: "Season" }, { id: "pit", label: "Pit stop" }].map((l, i) => (
                     <motion.li key={l.id} initial={{ x: 80, opacity: 0 }} animate={{ x: 0, opacity: 1 }} transition={{ delay: 0.12 + i * 0.06, duration: 0.6, ease }}>
                       <button onClick={() => { setOpen(false); go(l.id); }} className="group flex items-center gap-4 text-[clamp(44px,6vw,64px)] font-normal leading-tight">
                         <span className="h-2.5 w-2.5 scale-0 rounded-full transition-transform group-hover:scale-100" style={{ background: "var(--accent)" }} />

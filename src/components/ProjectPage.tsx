@@ -15,6 +15,7 @@ import FlowDiagram from "./FlowDiagram";
 import { LapList } from "./CapexStory";
 import { FIGS } from "./ProjectFigs";
 import { Frame } from "./Frame";
+import Radio from "./Radio";
 
 const CHAPTERS = [
   { id: "spark", label: "The spark", f1: "Formation lap" },
@@ -64,6 +65,7 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
   const scroller = useRef<HTMLDivElement>(null);
   const [chapter, setChapter] = useState(-1);
   const [curtain, setCurtain] = useState<Project | null>(null);
+  const [shared, setShared] = useState(false);
   const { scrollYProgress } = useScroll({ container: scroller });
   const bar = useSpring(scrollYProgress, { stiffness: 200, damping: 30 });
 
@@ -138,6 +140,10 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
   const accent = "#D9100A"; // one accent across the site, whatever the project
   const HARD_BG = "#0B0B0C", HARD_FG = "#F4F2EE";
 
+  const share = () => {
+    const url = `${location.origin}/work/${p.slug}/`;
+    (navigator.clipboard?.writeText(url) ?? Promise.reject()).catch(() => window.prompt("Copy this link", url)).finally(() => { setShared(true); setTimeout(() => setShared(false), 2200); });
+  };
   const goNext = () => {
     if (reduced()) return onOpen(next.slug);
     setCurtain(next);
@@ -163,7 +169,7 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
       <div className="sticky top-0 z-[60] flex items-center justify-between gutter border-b-[3px] border-[var(--ink)] bg-[var(--paper)] py-3">
         <Button variant="outline" size="sm" onClick={onClose}><ArrowLeft /> All work</Button>
         <span className="label hidden text-fg/60 sm:block">{chapter >= 0 ? `${String(chapter + 1).padStart(2, "0")} · ${CHAPTERS[chapter].label}` : p.kind}</span>
-        <span className="label tnum text-fg/50">{String(i + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}</span>
+        <div className="flex items-center gap-4"><button onClick={share} className="mono border-2 border-[var(--ink)] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] hover:bg-[var(--accent)] hover:text-white" aria-label="Copy a share link with a preview card">{shared ? "Link copied ✓" : "Share ↗"}</button><span className="label tnum text-fg/50">{String(i + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}</span></div>
       </div>
 
       {/* chapter rail */}
@@ -220,6 +226,7 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
               </div>
             </section>
           )}
+          {briefs[p.slug] && <Radio slug={p.slug} text={briefs[p.slug].result} />}
           {/* 01 spark */}
           <section id="ch-spark" className="pt-32 md:pt-44">
             <ChapterHead n={1} label="The spark" accent={accent} />

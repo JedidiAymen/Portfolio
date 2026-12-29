@@ -21,8 +21,14 @@ const FILMS: Film[] = [
   { key: "memento", title: "Memento", year: "2000", bg: P, fg: K, art: (
     <g><rect x="40" y="50" width="120" height="140" fill="#fff" stroke={K} strokeWidth="4" /><rect x="52" y="62" width="96" height="86" fill={K} />
       {["5", "4", "3", "2", "1"].map((n, i) => <text key={n} x={62 + i * 18} y="170" className="mono" fontSize="16" fontWeight="700" fill={i === 4 ? R : K}>{n}</text>)}<path d="M62 118 L138 118" stroke={R} strokeWidth="4" /></g>) },
-  { key: "fight-club", title: "Fight Club", year: "1999", bg: V, fg: "#fff", art: (
-    <g><g transform="skewX(-12)"><rect x="60" y="64" width="110" height="64" fill={P} /><rect x="30" y="112" width="110" height="64" fill={K} /></g><circle cx="150" cy="60" r="10" fill={R} /></g>) },
+  { key: "incendies", title: "Incendies", year: "2010", bg: V, fg: "#fff", art: (
+    <g><circle cx="100" cy="112" r="46" fill="none" stroke={P} strokeWidth="3" /><circle cx="100" cy="112" r="26" fill="none" stroke={P} strokeWidth="3" opacity=".6" /><circle cx="100" cy="112" r="7" fill={R} /><path d="M20 190 H180" stroke={P} strokeWidth="3" /></g>) },
+  { key: "scent-of-a-woman", title: "Scent of a Woman", year: "1992", bg: K, fg: P, art: (
+    <g><path d="M60 190 L60 90 Q60 50 100 50 Q140 50 140 90 L140 190" fill="none" stroke={P} strokeWidth="6" /><circle cx="100" cy="112" r="10" fill={R} /></g>) },
+  { key: "rush", title: "Rush", year: "2013", bg: R, fg: P, art: (
+    <g><path d="M30 180 L90 60 H120 L70 180 Z" fill={P} /><path d="M100 180 L160 60 H180 L130 180 Z" fill={K} /></g>) },
+  { key: "the-grand-budapest-hotel", title: "The Grand Budapest Hotel", year: "2014", bg: P, fg: K, art: (
+    <g><rect x="50" y="70" width="100" height="110" fill={R} /><rect x="86" y="30" width="28" height="40" fill={K} />{[0, 1, 2].flatMap((r) => [0, 1, 2].map((c) => <rect key={`${r}${c}`} x={62 + c * 30} y={84 + r * 30} width="16" height="20" fill={P} />))}</g>) },
   { key: "se7en", title: "Se7en", year: "1995", bg: K, fg: P, art: (
     <g>{Array.from({ length: 7 }).map((_, i) => <rect key={i} x={30 + i * 22} y="60" width="10" height="120" fill={i === 6 ? R : P} />)}</g>) },
   { key: "city-of-god", title: "City of God", year: "2002", bg: P, fg: K, art: (

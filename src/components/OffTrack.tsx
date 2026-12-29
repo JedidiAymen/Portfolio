@@ -10,7 +10,8 @@ const R = "#D9100A", K = "#0b0b0c", P = "#F4F2EE", V = "#7D22D6";
 const posters = import.meta.glob("../assets/posters/*.{webp,jpg,jpeg,png}", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const posterFor = (key: string) => Object.entries(posters).find(([path]) => path.split("/").pop()!.replace(/\.\w+$/, "") === key)?.[1];
 
-type Film = { key: string; title: string; year: string; bg: string; fg: string; art: ReactNode };
+type Film = { key: string; title: string; year: string; bg: string; fg: string; art: ReactNode; rating?: string; liked?: boolean };
+const NEW_RATING: Record<string, string> = { incendies: "4.5", "scent-of-a-woman": "4", rush: "4.5", "the-grand-budapest-hotel": "4.2" };
 const FILMS: Film[] = [
   { key: "ford-v-ferrari", title: "Ford v Ferrari", year: "2019", bg: R, fg: P, art: (
     <g><ellipse cx="100" cy="120" rx="74" ry="46" fill="none" stroke={P} strokeWidth="26" strokeDasharray="12 12" /><ellipse cx="100" cy="120" rx="74" ry="46" fill="none" stroke={R} strokeWidth="26" strokeDasharray="12 12" strokeDashoffset="12" />
@@ -55,7 +56,7 @@ function Card({ f, i, big }: { f: Film; i: number; big?: boolean }) {
             </div>
           </>
         )}
-        <span className="mono absolute right-0 top-3 bg-[#0b0b0c] px-2.5 py-1 text-[11px] text-white" style={{ transform: "skewX(-8deg)" }}>4.5 ★ ♥</span>
+        <span className="mono absolute right-0 top-3 bg-[#0b0b0c] px-2.5 py-1 text-[11px] text-white" style={{ transform: "skewX(-8deg)" }}>{NEW_RATING[f.key] ?? "4.5"} ★{NEW_RATING[f.key] ? "" : " ♥"}</span>
       </div>
       {img && <div className="mt-3 text-[15px] font-medium">{f.title} <span className="mono text-[11px] opacity-60">{f.year}</span></div>}
     </motion.li>
@@ -89,7 +90,7 @@ export default function OffTrack({ open }: { open: (s: string) => void }) {
             </div>
           </div>
 
-          <div className="label mb-6 mt-24 flex items-center gap-3"><span className="inline-block h-[3px] w-10 bg-[#0b0b0c]" />04 · Films I rate 4.5 and keep<span className="ml-auto hidden opacity-70 sm:block">Posters: Wikipedia, shown for identification</span></div>
+          <div className="label mb-6 mt-24 flex items-center gap-3"><span className="inline-block h-[3px] w-10 bg-[#0b0b0c]" />04 · Films I rate highly and keep<span className="ml-auto hidden opacity-70 sm:block">Posters: Wikipedia, shown for identification</span></div>
         </div>
       </div>
       <ul className="gutter flex snap-x gap-6 overflow-x-auto pb-10 pt-2 [scrollbar-width:none] md:gap-8" data-lenis-prevent-wheel>

@@ -2,6 +2,7 @@ import { motion, useMotionValue, useSpring, type MotionValue } from "framer-moti
 import { useState } from "react";
 import { projects, type Project } from "../data";
 import Cover from "./Covers";
+import Compare from "./Compare";
 import { RoundButton } from "./Magnetic";
 
 export function Intro({ go }: { go: (id: string) => void }) {
@@ -36,7 +37,8 @@ export default function Work({ open }: { open: (slug: string) => void }) {
     <section id="work" className="gutter pb-24 pt-10 md:pt-24">
       <div className="mx-auto max-w-[1200px]">
         <div className="label mb-6 flex justify-between text-[var(--mist)]"><span className="text-[var(--accent)]">Race calendar · Season 2025–2026</span><span className="tnum">{String(projects.length).padStart(2, "0")} rounds</span></div>
-        <h2 className="disp mb-12 text-[clamp(56px,9vw,132px)] leading-[0.9]">Selected<br />work</h2>
+        <h2 className="disp mb-8 text-[clamp(56px,9vw,132px)] leading-[0.9]">Selected<br />work</h2>
+        <Compare open={open} />
 
         {/* desktop list with cursor-following preview */}
         <ul className="hidden border-b-[3px] border-[var(--ink)] md:block" onMouseMove={(e) => { mx.set(e.clientX); my.set(e.clientY); }} onMouseLeave={() => setHover((h) => ({ ...h, on: false }))}>

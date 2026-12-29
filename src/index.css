@@ -96,3 +96,15 @@ h1, h2, h3 { text-wrap: balance; }
 
 /* thin chequered strip used above headers and dark blocks */
 .chequer-strip { background: conic-gradient(var(--ink) 25%, var(--paper) 0 50%, var(--ink) 0 75%, var(--paper) 0) 0 0 / 16px 16px; border-block: 2px solid var(--ink); }
+
+/* team radio waveform */
+.wv span { transform-origin: center; transition: opacity .3s; opacity: .45; }
+.wv.on span { opacity: 1; animation: wv .7s ease-in-out infinite alternate; }
+@keyframes wv { from { transform: scaleY(.25); } to { transform: scaleY(1.1); } }
+@media (prefers-reduced-motion: reduce) { .wv.on span { animation: none; } }
+
+@keyframes lampBlink { 0% { background: var(--ink); } 50% { background: #fff; } }
+@media (prefers-reduced-motion: reduce) { [style*="lampBlink"] { animation: none !important; } }
+
+@keyframes tyrePulse { 0% { background: #2a2a2e; } 50% { background: #5a5a62; } }
+@media (prefers-reduced-motion: reduce) { [style*="tyrePulse"] { animation: none !important; } }

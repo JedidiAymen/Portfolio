@@ -4,7 +4,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import About, { Footer } from "./components/About";
 import Hero from "./components/Hero";
 import Nav from "./components/Nav";
+import FastLap from "./components/FastLap";
 import OffTrack from "./components/OffTrack";
+import PitStop from "./components/PitStop";
+import Season from "./components/Season";
 import Preloader from "./components/Preloader";
 import ProjectPage from "./components/ProjectPage";
 import Work, { Intro, SlidingRows } from "./components/Work";
@@ -23,6 +26,7 @@ function Site() {
     try { return !sessionStorage.getItem("aj-seen") && !reduced(); } catch { return !reduced(); }
   });
   const [slug, setSlug] = useState<string | null>(slugFromHash);
+  const [fast, setFast] = useState(false);
   const lenis = useRef<Lenis | null>(null);
 
   useEffect(() => {
@@ -37,8 +41,8 @@ function Site() {
 
   useEffect(() => {
     if (slug || loading) lenis.current?.stop(); else lenis.current?.start();
-    document.documentElement.style.overflow = slug ? "hidden" : "";
-  }, [slug, loading]);
+    document.documentElement.style.overflow = slug || fast ? "hidden" : "";
+  }, [slug, loading, fast]);
 
   useEffect(() => {
     const on = () => setSlug(slugFromHash());
@@ -64,17 +68,20 @@ function Site() {
   return (
     <>
       <AnimatePresence mode="wait">{loading && <Preloader onDone={done} />}</AnimatePresence>
-      <Nav go={go} />
+      <Nav go={go} onFast={() => setFast(true)} />
       <main>
         <Hero ready={!loading} />
         <Intro go={go} />
         <Work open={open} />
+        <Season />
         <About />
         <OffTrack open={open} />
+        <PitStop />
         <div ref={rowsRef}><SlidingRows open={open} progress={{ r1, r2 }} /></div>
       </main>
       <Footer />
       <AnimatePresence>{slug && <ProjectPage key="case" slug={slug} onClose={close} onOpen={open} />}</AnimatePresence>
+      <FastLap open={fast} onClose={() => setFast(false)} onOpenProject={open} />
       <Eggs />
     </>
   );

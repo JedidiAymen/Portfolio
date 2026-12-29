@@ -4,14 +4,21 @@ import { Btn, readBests, saveBest, type GameProps } from "./shared";
 
 /* Guess the film: a poster from the films section starts blurred and sharpens over ten seconds.
    The earlier you guess, the more points. A wrong guess costs 150. */
-const FILMS = [
-  { key: "ford-v-ferrari", title: "Ford v Ferrari", year: "2019" }, { key: "interstellar", title: "Interstellar", year: "2014" },
-  { key: "memento", title: "Memento", year: "2000" }, { key: "incendies", title: "Incendies", year: "2010" },
-  { key: "se7en", title: "Se7en", year: "1995" }, { key: "city-of-god", title: "City of God", year: "2002" },
-  { key: "society-of-the-snow", title: "Society of the Snow", year: "2023" }, { key: "12-angry-men", title: "12 Angry Men", year: "1957" },
-  { key: "scent-of-a-woman", title: "Scent of a Woman", year: "1992" }, { key: "rush", title: "Rush", year: "2013" },
-  { key: "the-grand-budapest-hotel", title: "The Grand Budapest Hotel", year: "2014" },
+type Film = { key: string; title: string; year: string; genre: string; country: string; director: string };
+const FILMS: Film[] = [
+  { key: "ford-v-ferrari", title: "Ford v Ferrari", year: "2019", genre: "Sports drama", country: "USA", director: "James Mangold" },
+  { key: "interstellar", title: "Interstellar", year: "2014", genre: "Science fiction", country: "USA / UK", director: "Christopher Nolan" },
+  { key: "memento", title: "Memento", year: "2000", genre: "Mystery thriller", country: "USA", director: "Christopher Nolan" },
+  { key: "incendies", title: "Incendies", year: "2010", genre: "Drama", country: "Canada / France", director: "Denis Villeneuve" },
+  { key: "se7en", title: "Se7en", year: "1995", genre: "Crime thriller", country: "USA", director: "David Fincher" },
+  { key: "city-of-god", title: "City of God", year: "2002", genre: "Crime drama", country: "Brazil", director: "Fernando Meirelles" },
+  { key: "society-of-the-snow", title: "Society of the Snow", year: "2023", genre: "Survival drama", country: "Spain", director: "J. A. Bayona" },
+  { key: "12-angry-men", title: "12 Angry Men", year: "1957", genre: "Courtroom drama", country: "USA", director: "Sidney Lumet" },
+  { key: "scent-of-a-woman", title: "Scent of a Woman", year: "1992", genre: "Drama", country: "USA", director: "Martin Brest" },
+  { key: "rush", title: "Rush", year: "2013", genre: "Sports drama", country: "UK / Germany / USA", director: "Ron Howard" },
+  { key: "the-grand-budapest-hotel", title: "The Grand Budapest Hotel", year: "2014", genre: "Comedy", country: "Germany / UK / USA", director: "Wes Anderson" },
 ];
+const CLUES = [{ k: "year", label: "Year", cost: 100 }, { k: "genre", label: "Genre", cost: 150 }, { k: "country", label: "Country", cost: 100 }] as const;
 const posters = import.meta.glob("../../assets/posters/*.{webp,jpg,jpeg,png}", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 const posterFor = (key: string) => Object.entries(posters).find(([p]) => p.split("/").pop()!.replace(/\.\w+$/, "") === key)?.[1];
 const ROUNDS = 5, SECS = 10, MAXP = 1000, MINP = 100, WRONG = 150;
@@ -25,11 +32,14 @@ export default function GuessFilm({ setStatus }: GameProps) {
   const [wrong, setWrong] = useState<string[]>([]);
   const [got, setGot] = useState<{ pts: number; ok: boolean } | null>(null);
   const [times, setTimes] = useState<number[]>([]);
+  const [clues, setClues] = useState<string[]>([]);
+  const [streak, setStreak] = useState(0);
   const t0 = useRef(performance.now()), raf = useRef(0), penalty = useRef(0);
   const film = order[r];
-  const pts = Math.max(0, Math.round(MAXP - (MAXP - MINP) * Math.min(1, t / SECS)) - penalty.current);
+  const spent = () => CLUES.filter((c) => clues.includes(c.k)).reduce((a, c) => a + c.cost, 0);
+  const pts = Math.max(0, Math.round(MAXP - (MAXP - MINP) * Math.min(1, t / SECS)) - penalty.current - spent());
 
-  useEffect(() => { setStatus(phase === "done" ? `${total} pts` : `Round ${r + 1} / ${ROUNDS} · ${total} pts`); }, [r, total, phase, setStatus]);
+  useEffect(() => { setStatus(phase === "done" ? `${total} pts` : `Round ${r + 1} / ${ROUNDS} · ${total} pts · streak ×${streak}`); }, [r, total, phase, setStatus]);
 
   useEffect(() => {
     if (phase !== "play") return;
@@ -47,7 +57,8 @@ export default function GuessFilm({ setStatus }: GameProps) {
   const finish = (guess: string | null) => {
     cancelAnimationFrame(raf.current);
     const e = (performance.now() - t0.current) / 1000;
-    const ok = guess === film.key, p = ok ? Math.max(0, Math.round(MAXP - (MAXP - MINP) * Math.min(1, e / SECS)) - penalty.current) : 0;
+    const ok = guess === film.key, base = Math.max(0, Math.round(MAXP - (MAXP - MINP) * Math.min(1, e / SECS)) - penalty.current - spent()), mult = 1 + Math.min(0.5, streak * 0.25), p = ok ? Math.round(base * mult) : 0;
+    setStreak(ok ? streak + 1 : 0);
     setGot({ pts: p, ok }); setTotal((x) => x + p); setTimes((a) => [...a, e]); setPhase("reveal");
   };
   const guess = (key: string) => {
@@ -60,9 +71,9 @@ export default function GuessFilm({ setStatus }: GameProps) {
       setPhase("done");
       const prev = readBests().film, avg = times.reduce((a, b) => a + b, 0) / (times.length || 1);
       if (!prev || total > prev.pts) saveBest("film", { pts: total, avg });
-    } else { setR(r + 1); penalty.current = 0; setWrong([]); setGot(null); setT(0); setPhase("play"); }
+    } else { setR(r + 1); penalty.current = 0; setWrong([]); setGot(null); setClues([]); setT(0); setPhase("play"); }
   };
-  const again = () => { setOrder([...FILMS].sort(() => Math.random() - 0.5).slice(0, ROUNDS)); setR(0); setTotal(0); setTimes([]); penalty.current = 0; setWrong([]); setGot(null); setT(0); setPhase("play"); };
+  const again = () => { setOrder([...FILMS].sort(() => Math.random() - 0.5).slice(0, ROUNDS)); setR(0); setTotal(0); setTimes([]); penalty.current = 0; setWrong([]); setGot(null); setClues([]); setStreak(0); setT(0); setPhase("play"); };
 
   const sharp = phase === "play" ? Math.min(1, t / SECS) : 1;
   const blur = reduced() ? (phase === "play" ? 14 : 0) : 30 * (1 - sharp) ** 1.4;
@@ -92,7 +103,9 @@ export default function GuessFilm({ setStatus }: GameProps) {
       <div className="gutter py-8">
         <div className="label text-[var(--accent)]">One of the films I rate highly</div>
         <div className="disp mt-2 text-[clamp(44px,8vw,110px)] leading-[0.9] tabular-nums">{phase === "reveal" ? (got?.ok ? `+${got.pts}` : "0") : pts}<span className="text-[0.35em]"> pts</span></div>
-        <div className="label mt-2 text-[var(--ink)]/60">{phase === "play" ? `Points drop every second · ${t.toFixed(1)} s` : got?.ok ? "Guessed" : "Time ran out"}</div>
+        <div className="mt-4 label text-[var(--ink)]/60">Clues · each one costs points</div>
+        <div className="mt-2 flex flex-wrap gap-3">{CLUES.map((c) => { const on = clues.includes(c.k); return (<button key={c.k} onClick={() => phase === "play" && !on && setClues((x) => [...x, c.k])} disabled={phase !== "play"} className="mono touch-manipulation border-2 border-[var(--ink)] px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ background: on ? "var(--ink)" : "transparent", color: on ? "#fff" : undefined }}>{on || phase === "reveal" ? `${c.label} · ${film[c.k]}` : `${c.label} · −${c.cost}`}</button>); })}</div>
+        <div className="label mt-4 text-[var(--ink)]/60">{phase === "play" ? `Points drop every second · ${t.toFixed(1)} s · streak bonus +${Math.min(50, streak * 25)} %` : got?.ok ? "Guessed" : "Time ran out"}</div>
 
         <div className="mt-10 label text-[var(--ink)]/60">Pick the film</div>
         <div className="mt-3 flex flex-wrap gap-3">
@@ -108,7 +121,7 @@ export default function GuessFilm({ setStatus }: GameProps) {
 
         <div className="mt-8 border-[3px] border-[var(--ink)] p-4 text-[15px]" style={{ boxShadow: "6px 6px 0 var(--ink)" }}>
           {phase === "play" ? <><b>After you guess:</b> the poster snaps sharp and shows the title and year, then the next round. A wrong pick costs {WRONG} points.</> : (
-            <><b>{film.title}</b> <span className="mono text-[12px] text-[var(--ink)]/60">{film.year}</span><div className="mt-3"><Btn onClick={next}>{r === ROUNDS - 1 ? "See the score" : "Next round →"}</Btn></div></>
+            <><b>{film.title}</b> <span className="mono text-[12px] text-[var(--ink)]/60">{film.year} · {film.director} · {film.genre} · {film.country}</span><div className="mt-3"><Btn onClick={next}>{r === ROUNDS - 1 ? "See the score" : "Next round →"}</Btn></div></>
           )}
         </div>
       </div>

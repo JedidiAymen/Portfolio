@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from "react";
 import { ease } from "../../lib";
-import { fmtLap, Shell, useBests } from "./shared";
+import { fmtLap, points, POLE_LAP, seasonTier, seasonTotal, Shell, useBests } from "./shared";
 
 /* Paddock arcade: six quick games, each opens full screen. Bests stay in this browser (localStorage). */
 const Qualifying = lazy(() => import("./Qualifying"));
@@ -40,14 +40,16 @@ export default function Arcade() {
   }, [open]);
 
   const g = GAMES.find((x) => x.id === open);
-  const tower: { k: string; v: string; s: string; purple?: boolean }[] = [
-    { k: "Qualifying lap", v: b.qual ? fmtLap(b.qual) : "–", s: b.qual ? "ghost saved" : "not driven yet" },
-    { k: "Penalty shootout", v: b.pen ? `${b.pen.goals} / 5` : "–", s: b.pen ? `keeper learned ${b.pen.habits} habit${b.pen.habits === 1 ? "" : "s"}` : "not played yet" },
-    { k: "Race strategist", v: b.strat ? `P${b.strat.pos}` : "–", s: b.strat ? `5 calls · ${b.strat.runs} run${b.strat.runs === 1 ? "" : "s"}` : "not played yet" },
-    { k: "Guess the film", v: b.film ? `${b.film.pts} pts` : "–", s: b.film ? `guessed at ${b.film.avg.toFixed(1)} s` : "not played yet" },
-    { k: "Beat the engineer", v: b.eng ? `${b.eng.right} / 5` : "–", s: b.eng ? `${b.eng.secs.toFixed(0)} s on the clock` : "not played yet" },
-    { k: "Pit stop", v: b.pit ? `${b.pit.toFixed(2)} s` : "–", s: b.pit ? "fastest lap colour" : "not played yet", purple: !!b.pit },
+  const total = seasonTotal(b);
+  const tower: { k: string; v: string; s: string; pts: number; purple?: boolean }[] = [
+    { k: "Qualifying lap", v: b.qual ? fmtLap(b.qual) : "–", s: b.qual ? (b.qual <= POLE_LAP ? "pole lap" : "ghost saved") : `pole target ${fmtLap(POLE_LAP)}`, pts: points.qual(b.qual) },
+    { k: "Penalty shootout", v: b.pen ? `${b.pen.goals} / 5` : "–", s: b.pen ? `${b.pen.won ? "won · " : ""}keeper learned ${b.pen.habits} habit${b.pen.habits === 1 ? "" : "s"}` : "not played yet", pts: points.pen(b.pen) },
+    { k: "Race strategist", v: b.strat ? `P${b.strat.pos}` : "–", s: b.strat ? `5 calls · ${b.strat.runs} run${b.strat.runs === 1 ? "" : "s"}` : "not played yet", pts: points.strat(b.strat) },
+    { k: "Guess the film", v: b.film ? `${b.film.pts} pts` : "–", s: b.film ? `guessed at ${b.film.avg.toFixed(1)} s` : "not played yet", pts: points.film(b.film) },
+    { k: "Beat the engineer", v: b.eng ? `${b.eng.right} / 5` : "–", s: b.eng ? `level ${b.eng.level ?? 1} · ${b.eng.secs.toFixed(0)} s` : "not played yet", pts: points.eng(b.eng) },
+    { k: "Pit stop", v: b.pit ? `${b.pit.toFixed(2)} s` : "–", s: b.pit ? "fastest lap colour" : "not played yet", pts: points.pit(b.pit), purple: !!b.pit },
   ];
+  const reset = () => { try { localStorage.removeItem("aj-arcade"); localStorage.removeItem("aj-pit-best"); localStorage.removeItem("aj-qual-ghost"); localStorage.removeItem("aj-qual-sectors"); localStorage.removeItem("aj-eng-unlock"); window.dispatchEvent(new Event("aj-bests")); } catch { /* blocked */ } };
 
   return (
     <section id="arcade" className="relative bg-[var(--paper)] pb-20 text-[var(--ink)] md:pb-28" aria-label="Paddock arcade">
@@ -55,7 +57,7 @@ export default function Arcade() {
       <div className="gutter pt-14 md:pt-20"><div className="mx-auto max-w-[1300px]">
         <div className="label flex flex-col gap-1 sm:flex-row sm:justify-between"><span className="text-[var(--accent)]">Off track · The paddock</span><span className="text-[var(--ink)]/55">6 games · best results saved in this browser</span></div>
         <motion.h2 initial={{ y: 40, opacity: 0 }} whileInView={{ y: 0, opacity: 1 }} viewport={{ once: true }} transition={{ duration: 0.8, ease }} className="disp mt-4 text-[clamp(48px,9.5vw,150px)] leading-[0.9]">Paddock arcade</motion.h2>
-        <p className="mt-4 max-w-[52ch] text-[clamp(16px,1.6vw,20px)] leading-relaxed text-[var(--ink)]/80">Six quick games, each under a minute. Beat your own best and it goes on the timing tower below.</p>
+        <p className="mt-4 max-w-[52ch] text-[clamp(16px,1.6vw,20px)] leading-relaxed text-[var(--ink)]/80">Six rounds, each under a minute. Every result earns season points, 25 down to 1 like a race, and they add up on the timing tower below.</p>
 
         <div className="mt-10 grid gap-8 md:grid-cols-12 md:gap-10">
           {GAMES.map((x, i) => (
@@ -72,13 +74,16 @@ export default function Arcade() {
           ))}
         </div>
 
-        <div className="label mt-14 flex items-center justify-between"><span>Timing tower · your bests</span></div>
+        <div className="label mt-14 flex items-center justify-between"><span>Season · timing tower</span><span>{total > 0 ? `${total} / 150 pts · ${seasonTier(total)}` : "Not started"}</span></div>
         <ul className="mt-3 grid divide-y divide-white/15 border-[3px] border-[var(--ink)] bg-[var(--ink)] text-white sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-6 lg:divide-x">
           {tower.map((t) => (
-            <li key={t.k} className="p-4 sm:border-b sm:border-white/15 lg:border-b-0"><div className="label text-white/55">{t.k}</div><div className="mono mt-2 text-[clamp(22px,2.4vw,32px)] font-semibold tabular-nums" style={{ color: t.purple ? "#B070FF" : undefined }}>{t.v}</div><div className="mono mt-1 text-[11px] text-white/50">{t.s}</div></li>
+            <li key={t.k} className="p-4 sm:border-b sm:border-white/15 lg:border-b-0"><div className="label text-white/55">{t.k}</div><div className="mono mt-2 text-[clamp(22px,2.4vw,32px)] font-semibold tabular-nums" style={{ color: t.purple ? "#B070FF" : undefined }}>{t.v}</div><div className="mono mt-1 text-[11px] text-white/50">{t.s}</div><div className="mono mt-2 text-[12px] text-[var(--accent)]">+{t.pts} pts</div></li>
           ))}
         </ul>
-        <p className="mono mt-3 text-[11px] text-[var(--ink)]/50">Your bests are stored only in this browser.</p>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="mono text-[11px] text-[var(--ink)]/50">Your bests are stored only in this browser.</p>
+          {total > 0 && <button onClick={reset} className="mono border-2 border-[var(--ink)] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] hover:bg-[var(--ink)] hover:text-white">Reset season</button>}
+        </div>
       </div></div>
 
       <AnimatePresence>

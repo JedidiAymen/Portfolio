@@ -27,14 +27,14 @@ const CHAPTERS = [
   { id: "stuck", label: "What stuck", f1: "Debrief" },
 ];
 
-function ChapterHead({ n, label, accent }: { n: number; label: string; accent: string }) {
+function ChapterHead({ n, label, accent, dark = false }: { n: number; label: string; accent: string; dark?: boolean }) {
   const f1 = CHAPTERS[n - 1]?.f1;
   return (
     <div className="ch-head mb-10 flex items-center gap-4">
       <span className="mono tnum text-[13px]" style={{ color: accent }}>{String(n).padStart(2, "0")}</span>
       <span className="ch-line h-px w-16 origin-left" style={{ background: accent }} />
       <span className="label opacity-60">{label}</span>
-      {f1 && <span className="label -skew-x-12 bg-[var(--ink)] px-2.5 py-1 text-[var(--paper)]">{f1}</span>}
+      {f1 && <span className={`label -skew-x-12 px-2.5 py-1 ${dark ? "bg-[var(--accent)] text-white" : "bg-[var(--ink)] text-[var(--paper)]"}`}>{f1}</span>}
     </div>
   );
 }
@@ -100,7 +100,7 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
     gsap.fromTo(".flow-line", { scaleY: 0 }, { scaleY: 1, ease: "none", scrollTrigger: { trigger: ".flow", scroller: sc, start: "top 60%", end: "bottom 60%", scrub: true } });
     gsap.utils.toArray<HTMLElement>(".flow-step", sc).forEach((el) => {
       gsap.fromTo(el, { opacity: 0.25, x: 30 }, { opacity: 1, x: 0, ease: "power2.out", scrollTrigger: { trigger: el, scroller: sc, start: "top 75%", end: "top 50%", scrub: true } });
-      gsap.fromTo(el.querySelector(".flow-dot"), { scale: 0.4, backgroundColor: "#d4d6da" }, { scale: 1, backgroundColor: p.tone.accent === "#F4F4F0" ? p.tone.bg : p.tone.accent, scrollTrigger: { trigger: el, scroller: sc, start: "top 60%", toggleActions: "play none none reverse" }, duration: 0.4 });
+      gsap.fromTo(el.querySelector(".flow-dot"), { scale: 0.4, backgroundColor: "#0B0B0C" }, { scale: 1, backgroundColor: "#D9100A", scrollTrigger: { trigger: el, scroller: sc, start: "top 60%", toggleActions: "play none none reverse" }, duration: 0.4 });
     });
     // diagrams draw themselves; notes and labels light up one at a time
     gsap.utils.toArray<HTMLElement>(".stage", sc).forEach((st) => {
@@ -127,18 +127,16 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
     });
     // captures: wipe in, then parallax
     gsap.utils.toArray<HTMLElement>(".shot", sc).forEach((el) => {
-      gsap.fromTo(el, { clipPath: "inset(18% 10% 18% 10% round 24px)", scale: 0.94 }, { clipPath: "inset(0% 0% 0% 0% round 16px)", scale: 1, ease: "none", scrollTrigger: { trigger: el, scroller: sc, start: "top 95%", end: "top 35%", scrub: true } });
+      gsap.fromTo(el, { clipPath: "inset(14% 8% 14% 8%)", scale: 0.94 }, { clipPath: "inset(0% 0% 0% 0%)", scale: 1, ease: "none", scrollTrigger: { trigger: el, scroller: sc, start: "top 95%", end: "top 35%", scrub: true } });
     });
     // the page itself changes colour for the hard part, then returns
     gsap.timeline({ scrollTrigger: { trigger: "#ch-hard", scroller: sc, start: "top 70%", end: "bottom 30%", toggleActions: "play reverse play reverse" } })
-      .to(sc, { backgroundColor: p.tone.bg, duration: 0.8, ease: "power2.inOut" });
+      .to(sc, { backgroundColor: "#0B0B0C", duration: 0.8, ease: "power2.inOut" });
   }, { scope: scroller, dependencies: [slug], revertOnUpdate: true });
 
   if (!p || !st) return null;
-  const rawAccent = p.tone.accent === "#F4F4F0" ? p.tone.bg : p.tone.accent;
-  // very light accents (lime, cream) vanish on the paper background, so use the F1 red there
-  const lum = (() => { const h = rawAccent.replace("#", ""); const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; })();
-  const accent = lum > 0.6 ? "#D9100A" : rawAccent;
+  const accent = "#D9100A"; // one accent across the site, whatever the project
+  const HARD_BG = "#0B0B0C", HARD_FG = "#F4F2EE";
 
   const goNext = () => {
     if (reduced()) return onOpen(next.slug);
@@ -162,7 +160,7 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
       <motion.div className="fixed inset-x-0 top-0 z-[61] h-[3px] origin-left" style={{ scaleX: bar, background: accent }} />
 
       {/* top bar */}
-      <div className="sticky top-0 z-[60] flex items-center justify-between gutter py-4 backdrop-blur-md" style={{ background: "linear-gradient(rgb(var(--c-paper) / .92), rgb(var(--c-paper) / 0))" }}>
+      <div className="sticky top-0 z-[60] flex items-center justify-between gutter border-b-[3px] border-[var(--ink)] bg-[var(--paper)] py-3">
         <Button variant="outline" size="sm" onClick={onClose}><ArrowLeft /> All work</Button>
         <span className="label hidden text-fg/60 sm:block">{chapter >= 0 ? `${String(chapter + 1).padStart(2, "0")} · ${CHAPTERS[chapter].label}` : p.kind}</span>
         <span className="label tnum text-fg/50">{String(i + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}</span>
@@ -172,7 +170,7 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
       <nav className="fixed left-[max(16px,2vw)] top-1/2 z-[60] hidden -translate-y-1/2 flex-col gap-3 min-[1560px]:flex" aria-label="Chapters">
         {CHAPTERS.map((c, k) => (
           <button key={c.id} onClick={() => jump(c.id)} className="group flex items-center gap-3 text-left">
-            <span className="h-px transition-all duration-500" style={{ width: k === chapter ? 36 : 14, background: k === chapter ? accent : "rgba(255,255,255,.25)" }} />
+            <span className="h-px transition-all duration-500" style={{ width: k === chapter ? 36 : 14, background: k === chapter ? accent : "rgba(11,11,12,.25)" }} />
             <span className="mono text-[11px] transition-colors" style={{ color: k === chapter ? "var(--ink)" : "rgba(20,22,25,.35)" }}>{c.label}</span>
           </button>
         ))}
@@ -180,8 +178,8 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
 
       <div key={slug}>
         {/* opening */}
-        <header className="relative overflow-hidden gutter pb-16 pt-10 md:pt-16">
-          <div className="pointer-events-none absolute -top-40 left-1/2 h-[70vh] w-[90vw] -translate-x-1/2 rounded-full blur-[120px]" style={{ background: `${accent}26` }} />
+        <header className="relative overflow-hidden pb-16"><div className="chequer-strip h-4" aria-hidden /><div className="gutter pt-10 md:pt-14">
+          <span aria-hidden="true" className="disp pointer-events-none absolute -top-4 right-[-1vw] select-none text-[clamp(160px,27vw,400px)] leading-[0.8] text-transparent opacity-[0.11] [-webkit-text-stroke:3px_var(--ink)]">{String(i + 1).padStart(2, "0")}</span>
           <div className="relative mx-auto max-w-[1200px]">
             <div className="label mb-5" style={{ color: accent }}>Round {String(projects.findIndex((x) => x.slug === p.slug) + 1).padStart(2, "0")} · Season 2025–2026</div>
             <div className="flex flex-wrap items-center gap-2">
@@ -192,14 +190,14 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
               <span className="inline-block overflow-hidden pb-[0.06em]">{[...p.title].map((ch, k) => <span key={k} className="op-char inline-block whitespace-pre">{ch}</span>)}</span>
             </h2>
             <p className="rise mt-8 max-w-[34ch] text-[clamp(22px,2.4vw,34px)] leading-[1.2] text-fg/85">{st.tagline}</p>
-            <dl className="rise mt-12 grid grid-cols-2 gap-x-8 gap-y-6 border-t border-fg/10 pt-8 md:grid-cols-4">
+            <dl className="rise mt-12 grid grid-cols-2 gap-x-8 gap-y-6 border-t-[3px] border-[var(--ink)] pt-8 md:grid-cols-4">
               {[["Role", p.role], ["Context", p.context], ["Year", p.year]].map(([k, v]) => (
                 <div key={k} className="min-w-0"><dt className="label mb-2 text-fg/40">{k}</dt><dd className="text-[15px] leading-snug text-fg/85">{v}</dd></div>
               ))}
               <div className="col-span-2 min-w-0 md:col-span-1"><dt className="label mb-2 text-fg/40">Stack</dt>
                 <dd className="flex flex-wrap gap-1.5">{p.stack.slice(0, 8).map((s) => <Badge key={s} variant="muted" className="normal-case tracking-normal">{s}</Badge>)}</dd></div>
             </dl>
-          </div>
+          </div></div>
         </header>
         <div className="gutter">
           <motion.div initial={{ opacity: 0, y: 80, rotateX: 18 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} transition={{ duration: 1.2, delay: 0.5, ease }} className="mx-auto max-w-[1300px] [perspective:1400px]">
@@ -226,7 +224,7 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
           <section id="ch-spark" className="pt-32 md:pt-44">
             <ChapterHead n={1} label="The spark" accent={accent} />
             <p className="read max-w-[30ch] text-[clamp(28px,3.4vw,52px)] leading-[1.12] tracking-[-0.02em]">{words(st.spark)}</p>
-            <div className="rise mt-14 flex max-w-[720px] gap-4 rounded-2xl border border-fg/10 bg-fg/[0.03] p-6 md:p-8">
+            <div className="rise mt-14 flex max-w-[720px] gap-4 border-[3px] border-[var(--ink)] bg-[var(--paper)] p-6 md:p-8" style={{ boxShadow: `8px 8px 0 ${accent}` }}>
               <Lightbulb className="mt-1 h-5 w-5 shrink-0" style={{ color: accent }} />
               <div><div className="label mb-2 text-fg/50">In plain words</div><p className="text-[18px] leading-relaxed text-fg/85">{st.analogy}</p></div>
             </div>
@@ -246,33 +244,33 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
             <ChapterHead n={3} label="How it works" accent={accent} />
             {p.slug === "smart-capex" ? (
               <>
-                <h3 className="rise mb-16 max-w-[20ch] text-[clamp(34px,4vw,60px)] font-medium leading-[1] tracking-[-0.035em]">Five laps, <span className="serif" style={{ color: accent }}>from raw counters to a decision.</span></h3>
+                <h3 className="rise disp mb-16 max-w-[20ch] text-[clamp(28px,3.4vw,52px)] leading-[0.98]">Five laps, <span style={{ color: accent }}>from raw counters to a decision.</span></h3>
                 <CapexStory accent={accent} />
               </>
             ) : (<>
             <FlowDiagram steps={st.flow} accent={accent} />
             {FIGS[p.slug] && (
               <>
-                <h3 className="rise mb-16 mt-4 max-w-[22ch] text-[clamp(34px,4vw,60px)] font-medium leading-[1] tracking-[-0.035em]">{FIGS[p.slug].heading[0]} <span className="serif" style={{ color: accent }}>{FIGS[p.slug].heading[1]}</span></h3>
+                <h3 className="rise disp mb-16 mt-4 max-w-[22ch] text-[clamp(28px,3.4vw,52px)] leading-[0.98]">{FIGS[p.slug].heading[0]} <span style={{ color: accent }}>{FIGS[p.slug].heading[1]}</span></h3>
                 <LapList laps={FIGS[p.slug].laps} accent={accent} />
               </>
             )}
             {!FIGS[p.slug] && (
             <div className="grid gap-12 md:grid-cols-[0.8fr_1.4fr]">
               <div className="md:sticky md:top-32 md:self-start">
-                <h3 className="rise text-[clamp(34px,4vw,60px)] font-medium leading-[1] tracking-[-0.035em]">{st.flow.length} steps, <span className="serif" style={{ color: accent }}>start to finish.</span></h3>
+                <h3 className="rise disp text-[clamp(28px,3.4vw,52px)] leading-[0.98]">{st.flow.length} steps, <span style={{ color: accent }}>start to finish.</span></h3>
                 <p className="rise mt-5 max-w-[34ch] text-[16px] leading-relaxed text-fg/60">Follow the line. Each step hands its output to the next one.</p>
               </div>
               <ol className="flow relative">
-                <span className="absolute bottom-6 left-[15px] top-6 w-px bg-fg/10" />
-                <span className="flow-line absolute bottom-6 left-[15px] top-6 w-px origin-top" style={{ background: `linear-gradient(${accent}, ${accent}55)` }} />
+                <span className="absolute bottom-6 left-[14px] top-6 w-[3px] bg-[var(--ink)]/15" />
+                <span className="flow-line absolute bottom-6 left-[14px] top-6 w-[3px] origin-top" style={{ background: `linear-gradient(${accent}, ${accent}55)` }} />
                 {st.flow.map((s, k) => (
                   <li key={s.title} className="flow-step relative grid grid-cols-[32px_1fr] gap-6 pb-12 last:pb-0">
-                    <span className="flow-dot relative z-10 mt-1 flex h-8 w-8 items-center justify-center rounded-full border border-fg/15 bg-[#d4d6da]">
-                      <span className="mono text-[11px] font-semibold text-ink">{k + 1}</span>
+                    <span className="flow-dot relative z-10 mt-1 flex h-8 w-8 items-center justify-center rounded-full bg-[var(--accent)]">
+                      <span className="mono text-[12px] font-bold text-white">{k + 1}</span>
                     </span>
-                    <div className="rounded-2xl border border-fg/10 bg-fg/[0.025] p-6 transition-colors hover:border-fg/20">
-                      <div className="text-[24px] font-medium tracking-[-0.01em]">{s.title}</div>
+                    <div className="border-[3px] border-[var(--ink)] bg-[var(--paper)] p-6 transition-[box-shadow,transform] duration-300 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--accent)]">
+                      <div className="disp text-[clamp(20px,1.8vw,26px)] leading-[1.05]">{s.title}</div>
                       <p className="mt-2 text-[16px] leading-relaxed text-fg/70">{s.body}</p>
                     </div>
                   </li>
@@ -286,22 +284,22 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
           {/* 04 stack, and why */}
           <section id="ch-stack" className="pt-32 md:pt-44">
             <ChapterHead n={4} label="The stack, and why" accent={accent} />
-            <h3 className="rise max-w-[22ch] text-[clamp(34px,4vw,60px)] font-normal leading-[1] tracking-[-0.035em]">
-              {p.stack.length} tools, <span className="serif" style={{ color: accent }}>each with a reason to be there.</span>
+            <h3 className="rise disp max-w-[22ch] text-[clamp(28px,3.4vw,52px)] leading-[0.98]">
+              {p.stack.length} tools, <span style={{ color: accent }}>each with a reason to be there.</span>
             </h3>
             <div className="mt-14 grid gap-12">
               {ROLE_ORDER.map((role) => {
                 const items = (stackWhy[p.slug] ?? []).filter((x) => x.role === role);
                 if (!items.length) return null;
                 return (
-                  <div key={role} className="grid gap-5 border-t border-fg/10 pt-6 md:grid-cols-[200px_1fr] md:gap-10">
+                  <div key={role} className="grid gap-5 border-t-[3px] border-[var(--ink)] pt-6 md:grid-cols-[200px_1fr] md:gap-10">
                     <div className="label pt-1 text-fg/50">{role}</div>
                     <ul className="grid gap-3 sm:grid-cols-2">
                       {items.map((x) => (
-                        <li key={x.tool} className="rise group rounded-2xl border border-fg/10 bg-white/50 p-5 transition-colors duration-300 hover:border-[var(--acc)]" style={{ ["--acc" as string]: accent } as React.CSSProperties}>
+                        <li key={x.tool} className="rise group border-[3px] border-[var(--ink)] bg-[var(--paper)] p-5 transition-[box-shadow,transform] duration-300 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_var(--acc)]" style={{ ["--acc" as string]: accent } as React.CSSProperties}>
                           <div className="flex items-center gap-2.5">
-                            <span className="h-2 w-2 rounded-full transition-transform duration-300 group-hover:scale-150" style={{ background: accent }} />
-                            <span className="text-[19px] tracking-[-0.01em]">{x.tool}</span>
+                            <span className="h-2.5 w-2.5 transition-transform duration-300 group-hover:rotate-45" style={{ background: accent }} />
+                            <span className="text-[19px] font-semibold tracking-[-0.01em]">{x.tool}</span>
                           </div>
                           <p className="mt-2 text-[15px] leading-relaxed text-fg/65">{x.why}</p>
                         </li>
@@ -318,7 +316,7 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
             <ChapterHead n={5} label="What I built" accent={accent} />
             <ul className="grid gap-3 md:grid-cols-2">
               {p.built.map((b, k) => (
-                <li key={k} className="rise flex gap-4 rounded-2xl border border-fg/10 bg-fg/[0.02] p-6 text-[16px] leading-relaxed text-fg/80">
+                <li key={k} className="rise flex gap-4 border-[3px] border-[var(--ink)] p-6 text-[16px] leading-relaxed text-fg/85" style={{ boxShadow: "5px 5px 0 var(--ink)" }}>
                   <span className="mono tnum text-[12px]" style={{ color: accent }}>{String(k + 1).padStart(2, "0")}</span><span>{b}</span>
                 </li>
               ))}
@@ -340,10 +338,11 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
         </article>
 
         {/* 06 hard part, the page turns to the project colour here */}
-        <section id="ch-hard" className="mt-32 py-32 md:mt-44 md:py-44" style={{ color: p.tone.fg }}>
+        <section id="ch-hard" className="mt-32 pb-32 md:mt-44 md:pb-44" style={{ color: HARD_FG }}>
+          <div className="chequer-strip mb-20 h-4 md:mb-28" aria-hidden />
           <div className="mx-auto max-w-[1200px] gutter">
-            <ChapterHead n={6} label="The hard part" accent={accent} />
-            <h3 className="rise max-w-[18ch] text-[clamp(40px,5.6vw,92px)] font-medium leading-[0.98] tracking-[-0.04em]">{p.hard.title}</h3>
+            <ChapterHead n={6} label="The hard part" accent={accent} dark />
+            <h3 className="rise disp max-w-[18ch] text-[clamp(32px,4.6vw,74px)] leading-[0.96]">{p.hard.title}</h3>
             <p className="read mt-10 max-w-[46ch] text-[clamp(20px,1.9vw,27px)] leading-[1.4] opacity-90">{words(p.hard.body)}</p>
           </div>
         </section>
@@ -356,7 +355,7 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
             <div className={`grid gap-3 sm:grid-cols-2 ${p.results.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
               {p.results.map((r) => (
                 <div key={r.label} className="rise min-w-0 border-[3px] border-[var(--ink)] p-7" style={{ boxShadow: "6px 6px 0 var(--ink)" }}>
-                  <div className="tnum text-[clamp(36px,3.8vw,58px)] font-medium leading-none tracking-[-0.03em]" style={{ color: accent }}><CountUp value={r.value} root={scroller} /></div>
+                  <div className="disp tnum text-[clamp(30px,3.2vw,50px)] leading-none" style={{ color: accent }}><CountUp value={r.value} root={scroller} /></div>
                   <div className="mt-4 text-[15px] text-fg/85">{r.label}</div>
                   {r.note && <div className="mono mt-1 text-[12px] text-fg/45">{r.note}</div>}
                 </div>
@@ -369,8 +368,8 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
             <ChapterHead n={8} label="What stuck" accent={accent} />
             <p className="read max-w-[32ch] text-[clamp(26px,3vw,46px)] leading-[1.15] tracking-[-0.02em]">{words(st.learned)}</p>
             {p.limits && (
-              <div className="rise mt-14 max-w-[720px] rounded-2xl border border-fg/10 p-6 md:p-8">
-                <div className="label mb-3 text-fg/50">Limits, stated plainly</div>
+              <div className="rise mt-14 max-w-[720px] border-[3px] border-[var(--ink)] p-6 md:p-8" style={{ boxShadow: "6px 6px 0 var(--ink)" }}>
+                <div className="label mb-3 inline-block -skew-x-12 bg-[var(--ink)] px-2.5 py-1 text-[var(--paper)]">Limits, stated plainly</div>
                 <p className="text-[16px] leading-relaxed text-fg/70">{p.limits}</p>
               </div>
             )}
@@ -383,15 +382,16 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
         </article>
 
         {/* next story */}
-        <button onClick={goNext} className="group relative block w-full overflow-hidden border-t border-fg/10 text-left" style={{ ["--next-fg" as string]: next.tone.fg } as React.CSSProperties}>
-          <div className="absolute inset-0 translate-y-full transition-transform duration-700 ease-[cubic-bezier(.76,0,.24,1)] group-hover:translate-y-0" style={{ background: next.tone.bg }} />
-          <div className="relative mx-auto flex max-w-[1200px] flex-col gap-6 gutter py-24 md:flex-row md:items-end md:justify-between md:py-32">
+        <button onClick={goNext} className="group relative block w-full overflow-hidden bg-[var(--ink)] text-left text-[var(--paper)]">
+          <div className="chequer-strip h-4" aria-hidden />
+          <div className="absolute inset-x-0 bottom-0 top-4 translate-y-full bg-[var(--accent)] transition-transform duration-700 ease-[cubic-bezier(.76,0,.24,1)] group-hover:translate-y-0" />
+          <div className="relative mx-auto flex max-w-[1200px] flex-col gap-6 gutter py-20 md:flex-row md:items-end md:justify-between md:py-28">
             <div>
-              <div className="label mb-4 text-fg/50 group-hover:text-[var(--next-fg)]">Next story</div>
-              <div className="text-[clamp(52px,9vw,140px)] font-medium leading-[0.9] tracking-[-0.05em] transition-colors duration-500 group-hover:text-[var(--next-fg)]">{next.title}</div>
-              <div className="mt-4 max-w-[48ch] text-fg/60 transition-colors duration-500 group-hover:text-[var(--next-fg)]">{stories[next.slug]?.tagline}</div>
+              <div className="label mb-5 inline-block -skew-x-12 bg-[var(--accent)] px-3 py-1 text-white transition-colors duration-500 group-hover:bg-[var(--ink)]">Next round · {String(projects.findIndex((x) => x.slug === next.slug) + 1).padStart(2, "0")}</div>
+              <div className="disp text-[clamp(44px,8.4vw,132px)] leading-[0.9]">{next.title}</div>
+              <div className="mt-5 max-w-[48ch] text-white/70 transition-colors duration-500 group-hover:text-white">{stories[next.slug]?.tagline}</div>
             </div>
-            <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full transition-transform duration-500 group-hover:scale-110" style={{ background: next.tone.accent, color: "#06070A" }}><ArrowRight className="h-7 w-7" /></span>
+            <span className="flex h-20 w-20 shrink-0 items-center justify-center border-[3px] border-white bg-[var(--accent)] text-white transition-all duration-500 group-hover:bg-[var(--ink)] group-hover:[transform:translate(-4px,-4px)] group-hover:shadow-[6px_6px_0_#fff]"><ArrowRight className="h-8 w-8" /></span>
           </div>
         </button>
       </div>
@@ -399,11 +399,11 @@ export default function ProjectPage({ slug, onClose, onOpen }: { slug: string; o
       {/* curtain between stories */}
       <AnimatePresence>
         {curtain && (
-          <motion.div className="fixed inset-0 z-[70] flex items-center justify-center" style={{ background: curtain.tone.bg }}
+          <motion.div className="fixed inset-0 z-[70] flex items-center justify-center bg-[var(--accent)]"
             initial={{ clipPath: "inset(100% 0 0 0)" }} animate={{ clipPath: "inset(0% 0 0 0)" }} exit={{ clipPath: "inset(0 0 100% 0)" }} transition={{ duration: 0.7, ease }}>
-            <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25, duration: 0.5 }} className="text-center">
-              <div className="label mb-4" style={{ color: curtain.tone.accent }}>Next story</div>
-              <div className="text-[clamp(48px,9vw,130px)] font-medium leading-none tracking-[-0.05em]" style={{ color: curtain.tone.fg }}>{curtain.title}</div>
+            <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.25, duration: 0.5 }} className="px-6 text-center">
+              <div className="label mb-5 inline-block -skew-x-12 bg-[var(--ink)] px-3 py-1 text-white">Next round</div>
+              <div className="disp text-[clamp(44px,9vw,130px)] leading-[0.92] text-white">{curtain.title}</div>
             </motion.div>
           </motion.div>
         )}

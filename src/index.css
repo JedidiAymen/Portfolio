@@ -93,3 +93,6 @@ h1, h2, h3 { text-wrap: balance; }
 
 .chequer { background: conic-gradient(var(--ink) 25%, var(--paper) 0 50%, var(--ink) 0 75%, var(--paper) 0) 0 0 / 20px 20px; border: 2px solid var(--ink); }
 
+
+/* thin chequered strip used above headers and dark blocks */
+.chequer-strip { background: conic-gradient(var(--ink) 25%, var(--paper) 0 50%, var(--ink) 0 75%, var(--paper) 0) 0 0 / 16px 16px; border-block: 2px solid var(--ink); }

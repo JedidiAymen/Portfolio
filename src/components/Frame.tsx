@@ -8,15 +8,16 @@ import { CapexCity, CapexDecide, CapexMap } from "./SmartCapexArt";
 const ILLUS = { "capex-city": CapexCity, "capex-map": CapexMap, "capex-decide": CapexDecide };
 export type IllusKey = keyof typeof ILLUS;
 
-/* A browser window around a real capture, an illustration, or the generated cover. */
+/* A pit-monitor frame around a real capture, an illustration, or the generated cover. */
 export function Frame({ p, shot, className = "", live = false }: { p: Project; shot?: Shot; className?: string; live?: boolean }) {
   const poster = shot?.illus === "poster";
   const Art = shot?.illus && shot.illus !== "poster" ? ILLUS[shot.illus] : null;
   return (
-    <div className={cn("overflow-hidden rounded-xl border border-black/10 bg-[#0d0f15] shadow-[0_30px_80px_-30px_rgba(0,0,0,.45)]", className)}>
-      <div className="flex items-center gap-2 border-b border-white/[0.07] bg-white/[0.04] px-3 py-2">
-        <span className="h-2.5 w-2.5 rounded-full bg-[#ff5f57]" /><span className="h-2.5 w-2.5 rounded-full bg-[#febc2e]" /><span className="h-2.5 w-2.5 rounded-full bg-[#28c840]" />
-        <span className="mono ml-3 truncate rounded-md bg-white/[0.06] px-3 py-0.5 text-[10.5px] text-white/50">{shot?.url ?? `${p.slug} · private`}</span>
+    <div className={cn("overflow-hidden border-[3px] border-[var(--ink)] bg-[var(--ink)]", className)} style={{ boxShadow: "10px 10px 0 var(--accent)" }}>
+      <div className="flex items-center gap-3 bg-[var(--ink)] px-3 py-2 text-white">
+        <span className="label -skew-x-12 bg-[var(--accent)] px-2.5 py-0.5 text-[10px] text-white">{poster || Art ? "Illustration" : shot?.video ? "Live capture" : "Capture"}</span>
+        <span className="mono truncate text-[10.5px] text-white/60">{(shot?.url ?? `${p.slug} · private`).replace(/^illustration\s*·\s*/i, "")}</span>
+        <span aria-hidden="true" className="ml-auto h-3 w-16 shrink-0" style={{ background: "conic-gradient(#fff 25%, transparent 0 50%, #fff 0 75%, transparent 0) 0 0 / 12px 12px" }} />
       </div>
       <div className={cn("relative overflow-hidden", poster ? "aspect-[4/3]" : "aspect-[16/10]")}>
         {poster ? <Poster slug={p.slug} /> : Art ? <Art /> : shot?.video ? (

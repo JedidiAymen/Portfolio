@@ -6,7 +6,7 @@ import Hero from "./components/Hero";
 import Nav from "./components/Nav";
 import FastLap from "./components/FastLap";
 import OffTrack from "./components/OffTrack";
-import PitStop from "./components/PitStop";
+import Arcade from "./components/arcade/Arcade";
 import Season from "./components/Season";
 import Preloader from "./components/Preloader";
 import ProjectPage from "./components/ProjectPage";
@@ -76,7 +76,7 @@ function Site() {
         <Season />
         <About />
         <OffTrack open={open} />
-        <PitStop />
+        <Arcade />
         <div ref={rowsRef}><SlidingRows open={open} progress={{ r1, r2 }} /></div>
       </main>
       <Footer />
